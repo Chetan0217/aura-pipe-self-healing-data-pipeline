@@ -7,7 +7,8 @@ const fa = require("react-icons/fa");
 const { applyTheme } = require(process.argv[2] + "/scripts/apply_theme.js");
 
 const R = JSON.parse(fs.readFileSync("D:/Resherch Project/results/results.json", "utf8"));
-const OUT = "D:/Resherch Project/deliverables/AURA-Pipe_Presentation.pptx";
+const OUT = process.env.DECK_OUT || "D:/Resherch Project/deliverables/AURA-Pipe_Presentation.pptx";
+const LOGO = "D:/Resherch Project/deliverables/assets/";
 
 const HEX = { ink: "13233A", teal: "0E8F82", amber: "E89B2D", coral: "D9534F", grey: "8A94A3", mist: "EEF3F5", line: "D5DCE4" };
 const THEME = {
@@ -82,13 +83,18 @@ const axisOpts = () => ({
   // ================================================================ 1 TITLE
   pres.addSection({ title: "Title" });
   let s = pres.addSlide({ masterName: "DARK", sectionTitle: "Title" });
+  // institute logos on a white card so their dark text stays readable
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 9.31, y: 0.3, w: 3.22, h: 1.2, fill: { color: "FFFFFF" }, line: { color: "FFFFFF" }, rectRadius: 0.08 });
+  s.addImage({ path: LOGO + "sppu_logo.png", x: 9.51, y: 0.4, w: 1.89, h: 1.0, altText: "Savitribai Phule Pune University logo" });
+  s.addImage({ path: LOGO + "dot_logo.jpg", x: 11.65, y: 0.4, w: 0.68, h: 1.0, altText: "Department of Technology logo" });
   s.addText("AURA-Pipe", { x: 0.8, y: 1.3, w: 11.5, h: 0.6, fontSize: 20, bold: true, color: C.accent1, charSpacing: 4, margin: 0, isTextBox: true });
   s.addText("Self-Healing Data Pipeline Using Agentic AI", { placeholder: "title" });
   s.addText("Autonomic Unified Remediation Agent: multi-agent self-healing with predictive, causal and trust-scored autonomy",
     { placeholder: "body" });
   s.addText([
-    { text: "Chetan Mehta", options: { bold: true, color: "FFFFFF", breakLine: true } },
-    { text: "Guide: ____________    |    Department: ____________    |    Institute: ____________", options: { color: "BFD8D5", breakLine: true } },
+    { text: "Chetan Mehta", options: { bold: true, color: "FFFFFF" } },
+    { text: "    |    Roll No.: DS25MS10", options: { color: "FFFFFF", breakLine: true } },
+    { text: "Guide: Prof. Nilesh Joshi    |    Department of Technology    |    Savitribai Phule Pune University", options: { color: "BFD8D5", breakLine: true } },
     { text: "Research project presentation  |  December 2026", options: { color: "BFD8D5" } },
   ], { x: 0.8, y: 5.3, w: 11.5, h: 1.2, fontSize: 15, margin: 0, paraSpaceAfter: 4, isTextBox: true });
   s.addNotes("Introduce the project: AURA-Pipe, a multi-agent system that detects, diagnoses and repairs data pipeline failures on its own, and escalates to a human only when it is not confident.");

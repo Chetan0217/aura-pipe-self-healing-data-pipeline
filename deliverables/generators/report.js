@@ -33,13 +33,13 @@ const runs = (t) => {
   return out;
 };
 const p = (t, o = {}) => new Paragraph({ children: runs(t), alignment: AlignmentType.JUSTIFIED, ...o });
-const h1 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(t)], pageBreakBefore: true });
+const h1 = (t, brk = true) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(t)], pageBreakBefore: brk });
 const h2 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(t)] });
 const h3 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_3, children: [new TextRun(t)] });
-const bl = (t) => new Paragraph({ children: runs(t), numbering: { reference: "bul", level: 0 }, alignment: AlignmentType.LEFT });
-const nl = (t, ref = "num") => new Paragraph({ children: runs(t), numbering: { reference: ref, level: 0 } });
+const bl = (t) => new Paragraph({ children: runs(t), numbering: { reference: "bul", level: 0 }, alignment: AlignmentType.JUSTIFIED });
+const nl = (t, ref = "num") => new Paragraph({ children: runs(t), numbering: { reference: ref, level: 0 }, alignment: AlignmentType.JUSTIFIED });
 let figN = 0, tabN = 0;
-const caption = (t) => new Paragraph({ children: [new TextRun({ text: t, italics: true, size: 20, color: "3A4A5E" })], alignment: AlignmentType.CENTER, spacing: { before: 60, after: 240 } });
+const caption = (t) => new Paragraph({ children: [new TextRun({ text: t, italics: true, size: 20, color: "3A4A5E" })], alignment: AlignmentType.CENTER, spacing: { before: 40, after: 160 } });
 function fig(file, wIn, text, ratio) {
   figN++;
   const buf = fs.readFileSync(FIG + file);
@@ -64,13 +64,13 @@ function table(head, rows, widths, title) {
       children: isHead ? [new TextRun({ text: String(t), bold: true, color: "FFFFFF", size: 20 })] : runs(String(t)).map((r) => { r.root?.forEach?.(() => {}); return r; }) })],
   });
   return [
-    new Paragraph({ children: [new TextRun({ text: `Table ${tabN}: ${title}`, italics: true, size: 20, color: "3A4A5E" })], alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 200, after: 80 } }),
+    new Paragraph({ children: [new TextRun({ text: `Table ${tabN}: ${title}`, italics: true, size: 20, color: "3A4A5E" })], alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 120, after: 60 } }),
     new Table({
       width: { size: total, type: WidthType.DXA }, columnWidths: widths,
       rows: [new TableRow({ tableHeader: true, children: head.map((t, i) => cell(t, i, true)) }),
         ...rows.map((r) => new TableRow({ children: r.map((t, i) => cell(t, i, false)) }))],
     }),
-    new Paragraph({ children: [], spacing: { after: 120 } }),
+    new Paragraph({ children: [], spacing: { before: 0, after: 0, line: 200 } }),
   ];
 }
 const code = (lines) => lines.map((l) => new Paragraph({ spacing: { line: 240, before: 0, after: 0 }, shading: { fill: "F1F4F6", type: ShadingType.CLEAR, color: "auto" },
@@ -82,17 +82,23 @@ const body = [];
 const add = (...xs) => xs.flat().forEach((x) => body.push(x));
 
 // ---------- Title page
+const LOGO = ROOT + "/deliverables/assets/";
 const titlePage = [
-  new Paragraph({ spacing: { before: 1400 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: "A RESEARCH PROJECT REPORT ON", size: 24, color: "3A4A5E", font: HFONT })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, children: [
+    new ImageRun({ type: "png", data: fs.readFileSync(LOGO + "sppu_logo.png"), transformation: { width: 189, height: 100 }, altText: { title: "SPPU logo", description: "Savitribai Phule Pune University logo", name: "sppu_logo" } }),
+    new TextRun("                    "),
+    new ImageRun({ type: "jpg", data: fs.readFileSync(LOGO + "dot_logo.jpg"), transformation: { width: 68, height: 100 }, altText: { title: "DoT logo", description: "Department of Technology logo", name: "dot_logo" } }),
+  ] }),
+  new Paragraph({ spacing: { before: 700 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: "A RESEARCH PROJECT REPORT ON", size: 24, color: "3A4A5E", font: HFONT })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 300 }, children: [new TextRun({ text: "Self-Healing Data Pipeline Using Agentic AI", bold: true, size: 44, color: INK, font: HFONT })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: "AURA-Pipe: Autonomic Unified Remediation Agent for Self-Healing Data Pipelines Using Multi-Agent Agentic AI with Predictive, Causal, and Trust-Scored Autonomy", italics: true, size: 24, color: TEAL })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1200 }, children: [new TextRun({ text: "Submitted by", size: 22, color: "3A4A5E" })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1500 }, children: [new TextRun({ text: "Submitted by", size: 22, color: "3A4A5E" })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Chetan Mehta", bold: true, size: 28 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Roll / Enrolment No.: ____________________", size: 22 })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Roll No.: DS25MS10", size: 22 })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 500 }, children: [new TextRun({ text: "Under the guidance of", size: 22, color: "3A4A5E" })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "____________________", bold: true, size: 24 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 900 }, children: [new TextRun({ text: "Department of ____________________", size: 24 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "____________________ (Institute / University)", size: 24 })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Prof. Nilesh Joshi", bold: true, size: 24 })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1300 }, children: [new TextRun({ text: "Department of Technology", size: 24 })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Savitribai Phule Pune University", size: 24 })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 300 }, children: [new TextRun({ text: "December 2026", size: 24 })] }),
 ];
 
@@ -109,7 +115,7 @@ add(
 
 // ---------- 1 Problem statement
 add(
-  h1("1. Problem Statement"),
+  h1("1. Problem Statement", true),
   h2("1.1 The core problem"),
   p("Contemporary data pipelines are fragile and depend on people. When an upstream source changes its schema, emits nulls, produces a volume anomaly or injects outliers, the effect cascades silently into warehouses, dashboards and ML models, and is often found only when a business stakeholder notices a wrong KPI. Industry surveys cited in the project proposal report that data-engineering teams spend 40 to 60 percent of their time firefighting such failures rather than building new capability, and that mean time to recovery (MTTR) ranges from 30 minutes to several hours."),
   p("Two families of tools address part of the problem. Observability tools such as Great Expectations, Monte Carlo and Soda detect problems and alert people, but do not repair them. Orchestrators such as Apache Airflow and Dagster retry failed tasks, but their retries are rule-based and blind to what is wrong with the data. Neither closes the loop from detection to a verified repair."),
@@ -206,7 +212,7 @@ add(
   ], [2500, 1900, 4626], "Agents and their contracts"),
   h2("4.3 The agentic loop"),
   p("Each run passes through eight stages (Figure 1). **Perceive** ingests the batch. **Detect** runs the five rule families. **Remember** hashes the set of detected issues and checks memory; a proven plan takes the fast path. **Diagnose** maps issues onto the causal DAG and orders them upstream first. **Deliberate** runs both repair strategies where two exist and lets the Judge choose. **Act** applies the chosen fix through the trust and cost gate. **Verify** re-runs the detector: a clean batch is HEALED; otherwise the run is ESCALATED if any fix was withheld for low confidence, or DEGRADED. **Learn** updates memory, captures the ledger and writes the incident report. After an upstream fix (schema, volume), the loop re-detects, because upstream faults hide downstream ones."),
-  ...fig("fig_agentic_loop.png", 4.2, "The eight-stage agentic self-healing loop (from the project proposal)"),
+  ...fig("fig_agentic_loop.png", 3.2, "The eight-stage agentic self-healing loop (from the project proposal)"),
   h2("4.4 Synthetic data and fault injection"),
   p("Each batch holds about 1,000 orders with columns order_id, customer_id, region, quantity (1 to 10), unit_price (log-normal) and amount = quantity × unit_price. Every corrupted batch keeps a clean ground-truth twin so that repairs can be checked for semantic correctness, not just for passing the detector. Six scenarios were injected (Table 5)."),
   ...table(["Scenario", "Injected fault", "Nature"], [
@@ -293,7 +299,7 @@ add(h1("7. Innovation"),
     ["I10", "Incident Narrator", "IncidentNarrator", `${R.audit.reports}/600 reports`],
   ], [600, 2300, 2500, 3626], "Innovations and evidence"));
 inv.forEach(([t, m, d]) => add(h2("7." + t.slice(1).replace(/^(\d+) /, "$1 ")), p(`*Module: ${m}.* ${d}`)));
-add(...fig("fig_causal_dag.png", 5.0, "Causal DAG used by the CausalDiagnoser; the schema node is the most common root cause"));
+add(...fig("fig_causal_dag.png", 4.2, "Causal DAG used by the CausalDiagnoser; the schema node is the most common root cause"));
 
 // ---------- 8 Results
 const SCN = ["nulls", "schema_drift", "volume_anomaly", "outliers", "empty_batch", "compound"];
@@ -311,14 +317,14 @@ add(
     ["MTTR, healed runs (ms)", `${P.overall.MTTR_mean_ms.toFixed(1)} ± ${P.overall.MTTR_std_ms.toFixed(1)}`, `${F.overall.MTTR_mean_ms.toFixed(1)} ± ${F.overall.MTTR_std_ms.toFixed(1)}`, `${RT.overall.MTTR_mean_ms.toFixed(1)} ± ${RT.overall.MTTR_std_ms.toFixed(1)}`, "human"],
     ["Cost per 100 runs (USD)", P.overall.cost_per_100.toFixed(2), F.overall.cost_per_100.toFixed(2), RT.overall.cost_per_100.toFixed(2), OB.overall.cost_per_100.toFixed(2)],
   ], [2526, 1700, 1600, 1600, 1600], "Overall results over 600 faulty runs per system"),
-  ...fig("fig_outcomes.png", 6.2, "Outcome of every faulty run, by system"),
+  ...fig("fig_outcomes.png", 5.8, "Outcome of every faulty run, by system"),
   p(`AURA-Pipe healed ${pct(P.overall.correct_heal_rate)} of faulty runs correctly. Rule-based retry healed only the transient scenarios (volume and empty batches), a third of runs; re-pulling cannot fix data that is wrong at the source. Observe-only healed nothing by design. The fixed repairer healed almost the same number of runs as AURA-Pipe (${pct(F.overall.AHR)} vs ${pct(P.overall.AHR)}), but ${pct(F.overall.FRR)} of its heals were wrong: they passed the detector while carrying incorrect values downstream, which is the silent corruption this project set out to prevent. AURA-Pipe instead escalated ${pct(P.overall.escalation_rate)} of runs to a person.`),
   p(`MTTR is wall-clock time for the automated loop. AURA-Pipe is slower per run than the simpler systems because it runs diagnosis and debate, but at ${P.overall.MTTR_mean_ms.toFixed(1)} ms it is far below the 100 ms target. The baselines' real MTTR would include the human response time that this simulation does not model, typically 30 minutes or more.`),
   h2("8.2 Results by scenario"),
   ...table(["Scenario", "AURA correct", "AURA FRR", "AURA escalated", "Fixed correct", "Fixed FRR", "Retry correct"],
     SCN.map((s) => [SCL[s], pct(P[s].correct_heal_rate, 0), pct(P[s].FRR, 1), pct(P[s].escalation_rate, 0), pct(F[s].correct_heal_rate, 0), pct(F[s].FRR, 1), pct(RT[s].correct_heal_rate, 0)]),
     [1626, 1250, 1150, 1300, 1250, 1150, 1300], "Results by fault scenario (100 runs each)"),
-  ...fig("fig_heal_by_scenario.png", 6.2, "Correct auto-heal rate by fault scenario"),
+  ...fig("fig_heal_by_scenario.png", 5.8, "Correct auto-heal rate by fault scenario"),
   p(`**Volume, empty batch and outliers** were healed in every run. Outliers were recomputed from lineage, restoring the exact true values rather than clipping them. **Nulls** were healed correctly in ${sc("nulls")} of runs. The fixed repairer appears to heal ${pct(F.nulls.AHR, 0)}, but ${pct(F.nulls.FRR, 0)} of those heals are wrong: where two related columns are both missing in the same rows, median imputation produces plausible but false values. AURA-Pipe's confidence reflects how many values it had to guess, so those runs were escalated (${pct(P.nulls.escalation_rate, 0)}).`),
   p(`**Schema drift** was healed in ${sc("schema_drift")} of runs. The remaining ${pct(P.schema_drift.escalation_rate, 0)} were renames with low name similarity, such as 'px' for unit_price or 'order_value_usd' for amount, often alongside a new 'shipping_fee' column that a naive mapper could pick instead. **Compound** failures were the hardest: ${sc("compound")} healed correctly, against 1% for the fixed repairer, whose every compound heal was wrong. Here causal ordering mattered most: the schema had to be fixed before nulls and outliers on the renamed column could even be seen.`),
   h2("8.3 Statistical significance"),
@@ -326,20 +332,20 @@ add(
     [3826, 1800, 1400, 2000], "Paired t-tests on per-run correct heals"),
   p(`All differences in correct heals are significant at α = 0.05. Against the fixed repairer, the difference in raw heal rate is not significant (p = ${tt["Fixed repairer"].healed.p.toFixed(2)}): both systems heal about as often, and the difference lies in whether the heals are right.`),
   h2("8.4 Trust gate and calibration"),
-  ...fig("fig_threshold_sweep.png", 5.2, "Effect of the trust threshold on correct heals, false repairs and escalations"),
+  ...fig("fig_threshold_sweep.png", 4.5, "Effect of the trust threshold on correct heals, false repairs and escalations"),
   ...table(["Threshold", "Correct heals", "False repair rate", "Escalation rate"], R.threshold_sweep.map((s) => [s.threshold.toFixed(1), pct(s.correct_heal_rate), pct(s.FRR), pct(s.escalation_rate)]),
     [2000, 2400, 2300, 2326], "Trust threshold sweep"),
   p(`Lowering the threshold to zero yields the most correct heals (${pct(R.threshold_sweep[0].correct_heal_rate)}) but also ${pct(R.threshold_sweep[0].FRR)} false repairs. Raising it to 0.6 cuts false repairs to ${pct(R.threshold_sweep[3].FRR)} for a ${((R.threshold_sweep[0].correct_heal_rate - R.threshold_sweep[3].correct_heal_rate) * 100).toFixed(1)}-point drop in heals. Above 0.7 false repairs vanish but escalations climb. The proposal's threshold of 0.6 sits near the knee of this curve. In a setting where a wrong silent repair costs more than an escalation, which is the usual case for financial or clinical data, this is the right side of the trade-off.`),
-  ...fig("fig_calibration.png", 4.8, "Confidence calibration with every repair applied"),
+  ...fig("fig_calibration.png", 4.2, "Confidence calibration with every repair applied"),
   p("With the gate removed so that every fix is applied, the lowest confidence in a run predicts whether it ends correctly: runs below 0.6 succeeded about a third of the time, runs above 0.9 almost always. The 0.6 to 0.9 band holds few runs and is less well calibrated, which suggests refining the confidence formulas for schema mapping."),
   h2("8.5 Ablation"),
   ...table(["Innovation removed", "Correct heals", "Δ", "FRR", "Escalation", "Cost/100", "p (correct)"],
     Object.entries(AB).map(([k, o]) => [k, pct(o.correct_heal_rate), pp(k, "correct_heal_rate"), pct(o.FRR), pct(o.escalation_rate), "$" + o.cost_per_100.toFixed(2), o.p_correct >= 0.999 ? "1.00" : sci(o.p_correct)]),
     [2826, 1150, 950, 950, 1100, 950, 1100], "Ablation over 600 runs per configuration"),
-  ...fig("fig_ablation.png", 6.2, "Change in correct heals and false repairs when each innovation is removed"),
+  ...fig("fig_ablation.png", 5.9, "Change in correct heals and false repairs when each innovation is removed"),
   p(`The ablation separates innovations that change outcomes from those that change how outcomes are reached. **Causal diagnosis** (${pp("I7 Causal DAG", "correct_heal_rate")}) and **SLA prioritisation** (${pp("I6 SLA", "correct_heal_rate")}) each contribute significantly to correct heals. **Trust scoring** trades ${pp("I4 Trust", "correct_heal_rate").replace("+", "")} of heals for ${pp("I4 Trust", "FRR").replace("+", "")} fewer false repairs. **Debate** makes no difference while the default strategy is good, and prevents a ${pp("I5 Debate (conservative only)", "correct_heal_rate").replace("-", "")} loss when it is not. **Memory** leaves outcomes unchanged but reduces cost and recovery time. The **Sentinel, Ledger, Narrator** and **cost gate** do not change outcomes in this benchmark; they provide foresight, auditability and a spending ceiling, measured in Sections 7 and 8.6 to 8.7. Wall-clock MTTR varied by a few milliseconds between configurations for reasons unrelated to the feature removed, so it is not used to compare ablations.`),
   h2("8.6 Memory on recurring incidents"),
-  ...fig("fig_memory_mttr.png", 5.4, "MTTR for first-seen and memory-recalled incidents on the chaos stream"),
+  ...fig("fig_memory_mttr.png", 4.6, "MTTR for first-seen and memory-recalled incidents on the chaos stream"),
   p(`On a 400-batch stream with Chaos Monkey injection at 40% (${MS.injected} faults), ${pct(MS.memory_hit_rate, 0)} of faults matched a proven signature. Recalled incidents recovered in ${MS.mttr_memory_ms.toFixed(1)} ms against ${MS.mttr_full_ms.toFixed(1)} ms for first-seen ones, a ${pct(MS.mttr_reduction, 0)} reduction (Welch p = ${sci(MS.welch_p)}). The proposal's contribution C2 anticipated more than 50%; the measured gain is ${pct(MS.mttr_reduction, 0)} overall and close to 50% for outliers and nulls, where the skipped debate is most expensive. Heal rate on this mixed stream was ${pct(MS.AHR)}, higher than in the main benchmark because the chaos monkey does not inject compound faults.`),
   h2("8.7 Predictive Sentinel"),
   p(`On 100 streams whose null rate rose by 0.1 to 0.3 percentage points per batch with noise, the sentinel warned before the 5% threshold was breached in ${SN.warned_before_breach} streams, a mean of ${SN.lead_mean.toFixed(1)} batches early. It missed ${SN.missed} streams where noise caused a breach before eight batches of history had accumulated. On 100 stable streams it raised no false alarm.`),
@@ -417,7 +423,7 @@ const refs = [
   "Seshia, S. A., Sadigh, D., & Sastry, S. S. (2022). Toward verified artificial intelligence. Communications of the ACM, 65(7).",
   "Wu, Q., et al. (2023). AutoGen: Enabling next-gen LLM applications via multi-agent conversation. arXiv:2308.08155.",
 ];
-add(h1("References"), ...refs.sort((a, b) => a.localeCompare(b)).map((r) => new Paragraph({ children: [new TextRun(r)], indent: { left: 720, hanging: 720 }, spacing: { after: 100 } })));
+add(h1("References"), ...refs.sort((a, b) => a.localeCompare(b)).map((r) => new Paragraph({ children: [new TextRun(r)], alignment: r.includes("http") ? AlignmentType.LEFT : AlignmentType.JUSTIFIED, indent: { left: 720, hanging: 720 }, spacing: { after: 80 } })));
 
 // ---------- Appendices
 const sample = fs.readFileSync(ROOT + "/results/sample_incident_report.md", "utf8").trim().split(/\r?\n/);
@@ -444,12 +450,12 @@ const doc = new Document({
   creator: "Chetan Mehta", title: "Self-Healing Data Pipeline Using Agentic AI", description: "Research project report",
   features: { updateFields: true },
   styles: {
-    default: { document: { run: { font: FONT, size: 24 }, paragraph: { spacing: { line: 336, after: 120 } } } },
+    default: { document: { run: { font: FONT, size: 24 }, paragraph: { spacing: { line: 276, after: 100 } } } },
     paragraphStyles: [
       { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
-        run: { font: HFONT, size: 32, bold: true, color: INK }, paragraph: { spacing: { before: 240, after: 240 }, keepNext: true, outlineLevel: 0 } },
+        run: { font: HFONT, size: 32, bold: true, color: INK }, paragraph: { spacing: { before: 360, after: 160 }, keepNext: true, outlineLevel: 0 } },
       { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
-        run: { font: HFONT, size: 26, bold: true, color: TEAL }, paragraph: { spacing: { before: 280, after: 120 }, keepNext: true, outlineLevel: 1 } },
+        run: { font: HFONT, size: 26, bold: true, color: TEAL }, paragraph: { spacing: { before: 200, after: 80 }, keepNext: true, outlineLevel: 1 } },
       { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true,
         run: { font: HFONT, size: 24, bold: true, color: INK }, paragraph: { spacing: { before: 200, after: 80 }, keepNext: true, outlineLevel: 2 } },
     ],
