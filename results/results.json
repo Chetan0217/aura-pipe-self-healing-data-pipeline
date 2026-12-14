@@ -1,0 +1,646 @@
+{
+  "systems": {
+    "AURA-Pipe (proposed)": {
+      "overall": {
+        "n": 600,
+        "AHR": 0.7733333333333333,
+        "correct_heal_rate": 0.7716666666666666,
+        "FRR": 0.0021551724137931034,
+        "escalation_rate": 0.17666666666666667,
+        "degraded_rate": 0.05,
+        "MTTR_mean_ms": 12.695422411870195,
+        "MTTR_std_ms": 7.151403970336496,
+        "cost_per_100": 0.7652000000000001,
+        "cost_per_repair": 0.009894827586206897
+      },
+      "compound": {
+        "n": 100,
+        "AHR": 0.21,
+        "correct_heal_rate": 0.21,
+        "FRR": 0.0,
+        "escalation_rate": 0.49,
+        "degraded_rate": 0.3,
+        "MTTR_mean_ms": 33.05706190544048,
+        "MTTR_std_ms": 9.221356354228009,
+        "cost_per_100": 1.1719000000000002,
+        "cost_per_repair": 0.05580476190476191
+      },
+      "empty_batch": {
+        "n": 100,
+        "AHR": 1.0,
+        "correct_heal_rate": 1.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": 5.694357992615551,
+        "MTTR_std_ms": 1.497949233995982,
+        "cost_per_100": 1.2713999999999996,
+        "cost_per_repair": 0.012713999999999996
+      },
+      "nulls": {
+        "n": 100,
+        "AHR": 0.75,
+        "correct_heal_rate": 0.74,
+        "FRR": 0.013333333333333334,
+        "escalation_rate": 0.25,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": 16.667877331686515,
+        "MTTR_std_ms": 7.619086243561683,
+        "cost_per_100": 0.424,
+        "cost_per_repair": 0.005653333333333333
+      },
+      "outliers": {
+        "n": 100,
+        "AHR": 1.0,
+        "correct_heal_rate": 1.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": 13.494065002305433,
+        "MTTR_std_ms": 3.264638534066741,
+        "cost_per_100": 0.17640000000000003,
+        "cost_per_repair": 0.0017640000000000004
+      },
+      "schema_drift": {
+        "n": 100,
+        "AHR": 0.68,
+        "correct_heal_rate": 0.68,
+        "FRR": 0.0,
+        "escalation_rate": 0.32,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": 13.255558822386186,
+        "MTTR_std_ms": 3.3370460860140145,
+        "cost_per_100": 0.21610000000000007,
+        "cost_per_repair": 0.0031779411764705887
+      },
+      "volume_anomaly": {
+        "n": 100,
+        "AHR": 1.0,
+        "correct_heal_rate": 1.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": 11.261665998026729,
+        "MTTR_std_ms": 2.414202805378931,
+        "cost_per_100": 1.3313999999999997,
+        "cost_per_repair": 0.013313999999999998
+      }
+    },
+    "Rule-based retry": {
+      "overall": {
+        "n": 600,
+        "AHR": 0.3333333333333333,
+        "correct_heal_rate": 0.3333333333333333,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.6666666666666666,
+        "MTTR_mean_ms": 4.812445500283502,
+        "MTTR_std_ms": 2.4347756144963193,
+        "cost_per_100": 2.43,
+        "cost_per_repair": 0.0729
+      },
+      "compound": {
+        "n": 100,
+        "AHR": 0.0,
+        "correct_heal_rate": 0.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 1.0,
+        "MTTR_mean_ms": null,
+        "MTTR_std_ms": null,
+        "cost_per_100": 3.0199999999999996,
+        "cost_per_repair": 3.0199999999999996
+      },
+      "empty_batch": {
+        "n": 100,
+        "AHR": 1.0,
+        "correct_heal_rate": 1.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": 3.362950999289751,
+        "MTTR_std_ms": 1.2133507793054246,
+        "cost_per_100": 1.22,
+        "cost_per_repair": 0.012199999999999999
+      },
+      "nulls": {
+        "n": 100,
+        "AHR": 0.0,
+        "correct_heal_rate": 0.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 1.0,
+        "MTTR_mean_ms": null,
+        "MTTR_std_ms": null,
+        "cost_per_100": 3.0199999999999996,
+        "cost_per_repair": 3.0199999999999996
+      },
+      "outliers": {
+        "n": 100,
+        "AHR": 0.0,
+        "correct_heal_rate": 0.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 1.0,
+        "MTTR_mean_ms": null,
+        "MTTR_std_ms": null,
+        "cost_per_100": 3.0199999999999996,
+        "cost_per_repair": 3.0199999999999996
+      },
+      "schema_drift": {
+        "n": 100,
+        "AHR": 0.0,
+        "correct_heal_rate": 0.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 1.0,
+        "MTTR_mean_ms": null,
+        "MTTR_std_ms": null,
+        "cost_per_100": 3.0199999999999996,
+        "cost_per_repair": 3.0199999999999996
+      },
+      "volume_anomaly": {
+        "n": 100,
+        "AHR": 1.0,
+        "correct_heal_rate": 1.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": 6.261940001277253,
+        "MTTR_std_ms": 2.4898616110250065,
+        "cost_per_100": 1.2800000000000002,
+        "cost_per_repair": 0.012800000000000002
+      }
+    },
+    "Observe-only": {
+      "overall": {
+        "n": 600,
+        "AHR": 0.0,
+        "correct_heal_rate": 0.0,
+        "FRR": 0.0,
+        "escalation_rate": 1.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": null,
+        "MTTR_std_ms": null,
+        "cost_per_100": 0.020000000000000004,
+        "cost_per_repair": 0.12000000000000002
+      },
+      "compound": {
+        "n": 100,
+        "AHR": 0.0,
+        "correct_heal_rate": 0.0,
+        "FRR": 0.0,
+        "escalation_rate": 1.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": null,
+        "MTTR_std_ms": null,
+        "cost_per_100": 0.02,
+        "cost_per_repair": 0.02
+      },
+      "empty_batch": {
+        "n": 100,
+        "AHR": 0.0,
+        "correct_heal_rate": 0.0,
+        "FRR": 0.0,
+        "escalation_rate": 1.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": null,
+        "MTTR_std_ms": null,
+        "cost_per_100": 0.02,
+        "cost_per_repair": 0.02
+      },
+      "nulls": {
+        "n": 100,
+        "AHR": 0.0,
+        "correct_heal_rate": 0.0,
+        "FRR": 0.0,
+        "escalation_rate": 1.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": null,
+        "MTTR_std_ms": null,
+        "cost_per_100": 0.02,
+        "cost_per_repair": 0.02
+      },
+      "outliers": {
+        "n": 100,
+        "AHR": 0.0,
+        "correct_heal_rate": 0.0,
+        "FRR": 0.0,
+        "escalation_rate": 1.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": null,
+        "MTTR_std_ms": null,
+        "cost_per_100": 0.02,
+        "cost_per_repair": 0.02
+      },
+      "schema_drift": {
+        "n": 100,
+        "AHR": 0.0,
+        "correct_heal_rate": 0.0,
+        "FRR": 0.0,
+        "escalation_rate": 1.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": null,
+        "MTTR_std_ms": null,
+        "cost_per_100": 0.02,
+        "cost_per_repair": 0.02
+      },
+      "volume_anomaly": {
+        "n": 100,
+        "AHR": 0.0,
+        "correct_heal_rate": 0.0,
+        "FRR": 0.0,
+        "escalation_rate": 1.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": null,
+        "MTTR_std_ms": null,
+        "cost_per_100": 0.02,
+        "cost_per_repair": 0.02
+      }
+    },
+    "Fixed repairer": {
+      "overall": {
+        "n": 600,
+        "AHR": 0.77,
+        "correct_heal_rate": 0.7283333333333334,
+        "FRR": 0.05411255411255411,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.23,
+        "MTTR_mean_ms": 8.010560603312406,
+        "MTTR_std_ms": 3.479377238188771,
+        "cost_per_100": 0.6236666666666666,
+        "cost_per_repair": 0.0080995670995671
+      },
+      "compound": {
+        "n": 100,
+        "AHR": 0.01,
+        "correct_heal_rate": 0.0,
+        "FRR": 1.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.99,
+        "MTTR_mean_ms": 9.381799958646297,
+        "MTTR_std_ms": null,
+        "cost_per_100": 0.39099999999999996,
+        "cost_per_repair": 0.3909999999999999
+      },
+      "empty_batch": {
+        "n": 100,
+        "AHR": 1.0,
+        "correct_heal_rate": 1.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": 3.780680001946166,
+        "MTTR_std_ms": 0.7627040953850354,
+        "cost_per_100": 1.3100000000000003,
+        "cost_per_repair": 0.013100000000000002
+      },
+      "nulls": {
+        "n": 100,
+        "AHR": 0.98,
+        "correct_heal_rate": 0.74,
+        "FRR": 0.24489795918367346,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.02,
+        "MTTR_mean_ms": 9.09257142172594,
+        "MTTR_std_ms": 1.9900993552626698,
+        "cost_per_100": 0.251,
+        "cost_per_repair": 0.002561224489795918
+      },
+      "outliers": {
+        "n": 100,
+        "AHR": 1.0,
+        "correct_heal_rate": 1.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": 11.081953007960692,
+        "MTTR_std_ms": 3.323504122257126,
+        "cost_per_100": 0.21000000000000002,
+        "cost_per_repair": 0.0021000000000000003
+      },
+      "schema_drift": {
+        "n": 100,
+        "AHR": 0.63,
+        "correct_heal_rate": 0.63,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.37,
+        "MTTR_mean_ms": 7.150850778016897,
+        "MTTR_std_ms": 2.5582081876617573,
+        "cost_per_100": 0.21000000000000002,
+        "cost_per_repair": 0.003333333333333334
+      },
+      "volume_anomaly": {
+        "n": 100,
+        "AHR": 1.0,
+        "correct_heal_rate": 1.0,
+        "FRR": 0.0,
+        "escalation_rate": 0.0,
+        "degraded_rate": 0.0,
+        "MTTR_mean_ms": 8.636582994367927,
+        "MTTR_std_ms": 2.6684842192366767,
+        "cost_per_100": 1.3700000000000006,
+        "cost_per_repair": 0.013700000000000006
+      }
+    }
+  },
+  "ttests": {
+    "Rule-based retry": {
+      "correct": {
+        "t": 21.621027790786687,
+        "p": 4.571701718390559e-77,
+        "mean_diff": 0.43833333333333335
+      },
+      "healed": {
+        "t": 21.694304716742067,
+        "p": 1.8737784703020233e-77,
+        "mean_diff": 0.44
+      }
+    },
+    "Observe-only": {
+      "correct": {
+        "t": 44.99286236986458,
+        "p": 2.888200483374699e-194,
+        "mean_diff": 0.7716666666666666
+      },
+      "healed": {
+        "t": 45.20671475371252,
+        "p": 3.2155409772521747e-195,
+        "mean_diff": 0.7733333333333333
+      }
+    },
+    "Fixed repairer": {
+      "correct": {
+        "t": 3.32964239125158,
+        "p": 0.0009229851027614153,
+        "mean_diff": 0.043333333333333335
+      },
+      "healed": {
+        "t": 0.21804461889674728,
+        "p": 0.8274686064599744,
+        "mean_diff": 0.0033333333333333335
+      }
+    }
+  },
+  "ablation": {
+    "I2 Memory": {
+      "n": 600,
+      "AHR": 0.7733333333333333,
+      "correct_heal_rate": 0.7716666666666666,
+      "FRR": 0.0021551724137931034,
+      "escalation_rate": 0.17666666666666667,
+      "degraded_rate": 0.05,
+      "MTTR_mean_ms": 13.367104953745027,
+      "MTTR_std_ms": 7.80616039253256,
+      "cost_per_100": 0.8788333333333332,
+      "cost_per_repair": 0.011364224137931034,
+      "p_correct": 1.0
+    },
+    "I3 Sentinel": {
+      "n": 600,
+      "AHR": 0.7733333333333333,
+      "correct_heal_rate": 0.7716666666666666,
+      "FRR": 0.0021551724137931034,
+      "escalation_rate": 0.17666666666666667,
+      "degraded_rate": 0.05,
+      "MTTR_mean_ms": 12.067255176150177,
+      "MTTR_std_ms": 7.106220096809433,
+      "cost_per_100": 0.7652000000000001,
+      "cost_per_repair": 0.009894827586206897,
+      "p_correct": 1.0
+    },
+    "I4 Trust": {
+      "n": 600,
+      "AHR": 0.895,
+      "correct_heal_rate": 0.8316666666666667,
+      "FRR": 0.07076350093109869,
+      "escalation_rate": 0.0,
+      "degraded_rate": 0.105,
+      "MTTR_mean_ms": 13.156991988963325,
+      "MTTR_std_ms": 7.8093141040871705,
+      "cost_per_100": 0.7626833333333334,
+      "cost_per_repair": 0.008521601489757915,
+      "p_correct": 1.1617053932035519e-09
+    },
+    "I5 Debate (balanced only)": {
+      "n": 600,
+      "AHR": 0.7733333333333333,
+      "correct_heal_rate": 0.7716666666666666,
+      "FRR": 0.0021551724137931034,
+      "escalation_rate": 0.17666666666666667,
+      "degraded_rate": 0.05,
+      "MTTR_mean_ms": 9.734267674502917,
+      "MTTR_std_ms": 4.023616660520595,
+      "cost_per_100": 0.6327,
+      "cost_per_repair": 0.00818146551724138,
+      "p_correct": 1.0
+    },
+    "I5 Debate (conservative only)": {
+      "n": 600,
+      "AHR": 0.6666666666666666,
+      "correct_heal_rate": 0.55,
+      "FRR": 0.175,
+      "escalation_rate": 0.3333333333333333,
+      "degraded_rate": 0.0,
+      "MTTR_mean_ms": 10.107925497868564,
+      "MTTR_std_ms": 4.420961254680403,
+      "cost_per_100": 0.6332333333333334,
+      "cost_per_repair": 0.0094985,
+      "p_correct": 1.7450184192547353e-34
+    },
+    "I6 SLA": {
+      "n": 600,
+      "AHR": 0.7616666666666667,
+      "correct_heal_rate": 0.76,
+      "FRR": 0.002188183807439825,
+      "escalation_rate": 0.17666666666666667,
+      "degraded_rate": 0.06166666666666667,
+      "MTTR_mean_ms": 9.951003060392889,
+      "MTTR_std_ms": 5.101598741264909,
+      "cost_per_100": 0.7535333333333334,
+      "cost_per_repair": 0.009893216630196938,
+      "p_correct": 0.008044417961690456
+    },
+    "I7 Causal DAG": {
+      "n": 600,
+      "AHR": 0.7433333333333333,
+      "correct_heal_rate": 0.7333333333333333,
+      "FRR": 0.013452914798206279,
+      "escalation_rate": 0.24166666666666667,
+      "degraded_rate": 0.015,
+      "MTTR_mean_ms": 9.956364798142404,
+      "MTTR_std_ms": 4.434742274967422,
+      "cost_per_100": 0.7049166666666666,
+      "cost_per_repair": 0.009483183856502242,
+      "p_correct": 3.5598693335514926e-06
+    },
+    "I8 Ledger": {
+      "n": 600,
+      "AHR": 0.7733333333333333,
+      "correct_heal_rate": 0.7716666666666666,
+      "FRR": 0.0021551724137931034,
+      "escalation_rate": 0.17666666666666667,
+      "degraded_rate": 0.05,
+      "MTTR_mean_ms": 9.288489650222392,
+      "MTTR_std_ms": 5.321479650555618,
+      "cost_per_100": 0.7652000000000001,
+      "cost_per_repair": 0.009894827586206897,
+      "p_correct": 1.0
+    },
+    "I9 Cost-aware": {
+      "n": 600,
+      "AHR": 0.7733333333333333,
+      "correct_heal_rate": 0.7716666666666666,
+      "FRR": 0.0021551724137931034,
+      "escalation_rate": 0.17666666666666667,
+      "degraded_rate": 0.05,
+      "MTTR_mean_ms": 9.57500107951687,
+      "MTTR_std_ms": 5.0485392268976605,
+      "cost_per_100": 0.7652000000000001,
+      "cost_per_repair": 0.009894827586206897,
+      "p_correct": 1.0
+    },
+    "I10 Narrator": {
+      "n": 600,
+      "AHR": 0.7733333333333333,
+      "correct_heal_rate": 0.7716666666666666,
+      "FRR": 0.0021551724137931034,
+      "escalation_rate": 0.17666666666666667,
+      "degraded_rate": 0.05,
+      "MTTR_mean_ms": 9.758890513380877,
+      "MTTR_std_ms": 4.772298600972115,
+      "cost_per_100": 0.7452,
+      "cost_per_repair": 0.009636206896551723,
+      "p_correct": 1.0
+    }
+  },
+  "memory_stream": {
+    "batches": 400,
+    "injected": 157,
+    "injection_rate": 0.3925,
+    "clean_false_alarms": 0,
+    "detected": 157,
+    "AHR": 0.89171974522293,
+    "memory_hit_rate": 0.7707006369426752,
+    "mttr_full_ms": 14.223807989619672,
+    "mttr_memory_ms": 8.147834788036088,
+    "mttr_reduction": 0.4271692366782328,
+    "per_scenario": {
+      "empty_batch": {
+        "full_ms": 6.208050064742565,
+        "memory_ms": 4.858086847602145
+      },
+      "nulls": {
+        "full_ms": 16.85038180386817,
+        "memory_ms": 10.0663125194842
+      },
+      "outliers": {
+        "full_ms": 20.23310004733503,
+        "memory_ms": 10.260493101166754
+      },
+      "schema_drift": {
+        "full_ms": 11.600699974223971,
+        "memory_ms": 9.450141689740121
+      },
+      "volume_anomaly": {
+        "full_ms": 12.276549939997494,
+        "memory_ms": 9.318114287452772
+      }
+    },
+    "welch_p": 8.958532669350151e-06
+  },
+  "sentinel": {
+    "trials": 100,
+    "warned_before_breach": 98,
+    "missed": 2,
+    "lead_mean": 4.86734693877551,
+    "lead_std": 2.178923882974518,
+    "lead_min": 1,
+    "lead_max": 11,
+    "false_alarm_streams": 0
+  },
+  "calibration": [
+    {
+      "bin": "0.00-0.60",
+      "n": 106,
+      "success": 0.33962264150943394
+    },
+    {
+      "bin": "0.60-0.80",
+      "n": 30,
+      "success": 0.5666666666666667
+    },
+    {
+      "bin": "0.80-0.90",
+      "n": 16,
+      "success": 0.375
+    },
+    {
+      "bin": "0.90-0.95",
+      "n": 251,
+      "success": 0.9721115537848606
+    },
+    {
+      "bin": "0.95-1.00",
+      "n": 197,
+      "success": 0.9949238578680203
+    }
+  ],
+  "threshold_sweep": [
+    {
+      "threshold": 0.0,
+      "AHR": 0.895,
+      "correct_heal_rate": 0.8316666666666667,
+      "FRR": 0.07076350093109869,
+      "escalation_rate": 0.0
+    },
+    {
+      "threshold": 0.3,
+      "AHR": 0.835,
+      "correct_heal_rate": 0.79,
+      "FRR": 0.05389221556886228,
+      "escalation_rate": 0.09833333333333333
+    },
+    {
+      "threshold": 0.5,
+      "AHR": 0.78,
+      "correct_heal_rate": 0.7716666666666666,
+      "FRR": 0.010683760683760684,
+      "escalation_rate": 0.16666666666666666
+    },
+    {
+      "threshold": 0.6,
+      "AHR": 0.7733333333333333,
+      "correct_heal_rate": 0.7716666666666666,
+      "FRR": 0.0021551724137931034,
+      "escalation_rate": 0.17666666666666667
+    },
+    {
+      "threshold": 0.7,
+      "AHR": 0.7516666666666667,
+      "correct_heal_rate": 0.7516666666666667,
+      "FRR": 0.0,
+      "escalation_rate": 0.21
+    },
+    {
+      "threshold": 0.8,
+      "AHR": 0.7433333333333333,
+      "correct_heal_rate": 0.7433333333333333,
+      "FRR": 0.0,
+      "escalation_rate": 0.22666666666666666
+    },
+    {
+      "threshold": 0.9,
+      "AHR": 0.7333333333333333,
+      "correct_heal_rate": 0.7333333333333333,
+      "FRR": 0.0,
+      "escalation_rate": 0.25333333333333335
+    }
+  ],
+  "audit": {
+    "reports": 600,
+    "mean_snapshots": 2.4433333333333334
+  },
+  "runtime_s": 185.53246188163757
+}
