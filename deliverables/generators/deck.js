@@ -6,9 +6,10 @@ const sharp = require("sharp");
 const fa = require("react-icons/fa");
 const { applyTheme } = require(process.argv[2] + "/scripts/apply_theme.js");
 
-const R = JSON.parse(fs.readFileSync("D:/Resherch Project/results/results.json", "utf8"));
-const OUT = process.env.DECK_OUT || "D:/Resherch Project/deliverables/AURA-Pipe_Presentation.pptx";
-const LOGO = "D:/Resherch Project/deliverables/assets/";
+const ROOT = process.env.AURA_ROOT || "D:/Resherch Project";
+const R = JSON.parse(fs.readFileSync(ROOT + "/results/results.json", "utf8"));
+const OUT = process.env.DECK_OUT || ROOT + "/deliverables/AURA-Pipe_Presentation.pptx";
+const LOGO = ROOT + "/deliverables/assets/";
 
 const HEX = { ink: "13233A", teal: "0E8F82", amber: "E89B2D", coral: "D9534F", grey: "8A94A3", mist: "EEF3F5", line: "D5DCE4" };
 const THEME = {
@@ -98,6 +99,52 @@ const axisOpts = () => ({
     { text: "Research project presentation  |  December 2026", options: { color: "BFD8D5" } },
   ], { x: 0.8, y: 5.3, w: 11.5, h: 1.2, fontSize: 15, margin: 0, paraSpaceAfter: 4, isTextBox: true });
   s.addNotes("Introduce the project: AURA-Pipe, a multi-agent system that detects, diagnoses and repairs data pipeline failures on its own, and escalates to a human only when it is not confident.");
+
+  // ================================================================ 1b AT A GLANCE
+  pres.addSection({ title: "Overview" });
+  s = content("AURA-Pipe at a glance", "Overview");
+  const glance = [
+    [fa.FaExclamationTriangle, HEX.coral, C.accent3, "The problem",
+      "Data pipelines break silently: nulls, schema drift, missing or empty batches, outliers. Today's tools only alert, so engineers spend 40 to 60% of their time firefighting and MTTR runs from 30 minutes to hours."],
+    [fa.FaRobot, HEX.teal, C.accent1, "The approach",
+      "A team of 10 cooperating AI agents that detect, diagnose, repair and verify each failure on their own, gated by a trust score and a cost budget, learning from every incident and escalating to a human only when unsure."],
+  ];
+  for (let i = 0; i < glance.length; i++) {
+    const [ic, hx, sc, head, body] = glance[i];
+    const x = 0.6 + i * 6.2;
+    card(s, x, 1.4, 5.9, 2.0);
+    await badge(s, ic, x + 0.25, 1.6, 0.56, sc, hx);
+    s.addText(head, { x: x + 1.0, y: 1.6, w: 4.6, h: 0.56, fontSize: 20, bold: true, color: C.text1, margin: 0, valign: "middle", isTextBox: true });
+    s.addText(body, { x: x + 0.25, y: 2.3, w: 5.4, h: 1.0, fontSize: 14, color: C.text2, margin: 0, valign: "top", isTextBox: true });
+  }
+  s.addText([
+    { text: "Architecture  ", options: { bold: true, color: HEX.ink } },
+    { text: "an eight-stage agentic loop (MAPE-K over data); learned fixes feed the next run", options: { color: "3A4A5E" } },
+  ], { x: 0.6, y: 3.6, w: 12.1, h: 0.4, fontSize: 15, margin: 0, valign: "middle", isTextBox: true });
+  const stages = ["Perceive", "Detect", "Remember", "Diagnose", "Deliberate", "Act", "Verify", "Learn"];
+  stages.forEach((st, i) => {
+    const x = 0.6 + i * 1.535;
+    const amber = st === "Deliberate" || st === "Act";
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 4.1, w: 1.3, h: 0.62, rectRadius: 0.08, fill: { color: amber ? C.accent2 : C.accent1 }, line: { type: "none" } });
+    s.addText(st, { x, y: 4.1, w: 1.3, h: 0.62, fontSize: 14, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0, isTextBox: true });
+    if (i < stages.length - 1) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + 1.34, y: 4.3, w: 0.16, h: 0.22, fill: { color: C.accent4 }, line: { type: "none" } });
+  });
+  s.addText("Tested on 600 seeded runs (6 fault types x 100) against 3 baselines, with ablation of every innovation",
+    { x: 0.6, y: 4.95, w: 12.1, h: 0.35, fontSize: 14, italic: true, color: C.accent1, margin: 0, isTextBox: true });
+  const head = [
+    [pct(P.correct_heal_rate), "correct auto-heals", `vs ${pct(RT.correct_heal_rate, 0)} rule-based retry`],
+    [pct(P.FRR), "false repairs", `vs ${pct(FX.FRR)} fixed repairer`],
+    [`${P.MTTR_mean_ms.toFixed(1)} ms`, "mean time to recovery", "automated loop, vs minutes to hours by hand"],
+    [`$${P.cost_per_100.toFixed(2)}`, "cost per 100 runs", `vs $${RT.cost_per_100.toFixed(2)} rule-based retry`],
+  ];
+  head.forEach((h, i) => {
+    const x = 0.6 + i * 3.1;
+    card(s, x, 5.45, 2.8, 1.45, C.text1);
+    s.addText(h[0], { x: x + 0.2, y: 5.52, w: 2.5, h: 0.6, fontFace: "Cambria", fontSize: 28, bold: true, color: i === 1 ? C.accent2 : "6BBFB4", margin: 0, valign: "middle", isTextBox: true });
+    s.addText([{ text: h[1], options: { bold: true, color: "FFFFFF", breakLine: true } }, { text: h[2], options: { color: "BFD8D5" } }],
+      { x: x + 0.2, y: 6.13, w: 2.55, h: 0.7, fontSize: 12, margin: 0, valign: "top", isTextBox: true });
+  });
+  s.addNotes(`One-slide summary for the examiner. Problem: pipeline failures are detected late and fixed by hand. Approach: a multi-agent loop that detects, diagnoses (causal DAG), debates the fix, applies it only if trust and cost allow, verifies, and remembers. Result: ${pct(P.correct_heal_rate)} of 600 faulty runs healed correctly with ${pct(P.FRR)} false repairs, versus ${pct(RT.correct_heal_rate, 0)} for retry-only and ${pct(FX.FRR)} false repairs for a fixed repairer. Escalation (${pct(P.escalation_rate)}) is where the remaining runs go: the system asks a human rather than guess.`);
 
   // ================================================================ 2 PROBLEM
   pres.addSection({ title: "Problem & Introduction" });
@@ -318,8 +365,8 @@ const axisOpts = () => ({
   });
 
   // ================================================================ 11 RESULTS HEADLINE
-  pres.addSection({ title: "Results" });
-  s = content("Results: 77% healed correctly, 0.2% false repairs", "Results");
+  pres.addSection({ title: "Result" });
+  s = content("Result: 77% healed correctly, 0.2% false repairs", "Result");
   const stats = [
     [pct(P.correct_heal_rate), "correct auto-heals", `vs ${pct(RT.correct_heal_rate, 0)} retry-only`],
     [pct(P.FRR), "false repair rate", `vs ${pct(FX.FRR)} fixed repairer`],
@@ -348,7 +395,7 @@ const axisOpts = () => ({
   s.addNotes(`Paired t-tests on correct heals: vs retry-only +${(R.ttests["Rule-based retry"].correct.mean_diff * 100).toFixed(1)} pp (p=${R.ttests["Rule-based retry"].correct.p.toExponential(1)}); vs fixed repairer +${(R.ttests["Fixed repairer"].correct.mean_diff * 100).toFixed(1)} pp (p=${R.ttests["Fixed repairer"].correct.p.toFixed(4)}). The fixed repairer heals as many runs but ${pct(FX.FRR)} of its heals are wrong. MTTR is wall-clock for the automated loop only; human response time in the baselines is not simulated.`);
 
   // ================================================================ 12 BY SCENARIO
-  s = content("By scenario: transient and lineage faults all healed", "Results");
+  s = content("By scenario: transient and lineage faults all healed", "Result");
   const SCN = ["nulls", "schema_drift", "volume_anomaly", "outliers", "empty_batch", "compound"];
   const SCL = ["Nulls", "Schema drift", "Volume", "Outliers", "Empty batch", "Compound"];
   const bySc = sysKeys.slice(0, 3).map((k, i) => ({ name: sysNames[i], labels: SCL, values: SCN.map((c) => +(R.systems[k][c].correct_heal_rate * 100).toFixed(0)) }));
@@ -368,7 +415,7 @@ const axisOpts = () => ({
   ], { x: 9.15, y: 1.6, w: 3.4, h: 5.0, fontSize: 14, color: HEX.ink, margin: 0, paraSpaceAfter: 8, valign: "top", isTextBox: true });
 
   // ================================================================ 13 TRUST + ABLATION
-  s = content("Trust gate and ablation: correctness over raw heal count", "Results");
+  s = content("Trust gate and ablation: correctness over raw heal count", "Result");
   const sw = R.threshold_sweep;
   s.addChart(pres.charts.LINE, [
     { name: "Correct heals", labels: sw.map((p) => p.threshold.toFixed(1)), values: sw.map((p) => +(p.correct_heal_rate * 100).toFixed(1)) },
@@ -390,7 +437,7 @@ const axisOpts = () => ({
     { x: 7.2, y: 4.75, w: 5.5, h: 1.6, fontSize: 14, color: C.text2, margin: 0, valign: "top", isTextBox: true });
 
   // ================================================================ 14 MEMORY + SENTINEL
-  s = content("Learning and foresight: memory and sentinel", "Results");
+  s = content("Learning and foresight: memory and sentinel", "Result");
   const mps = MS.per_scenario, mk = SCN.filter((k) => mps[k]);
   s.addChart(pres.charts.BAR, [
     { name: "First seen", labels: mk.map((k) => SCL[SCN.indexOf(k)]), values: mk.map((k) => +mps[k].full_ms.toFixed(1)) },
@@ -412,7 +459,7 @@ const axisOpts = () => ({
   });
 
   // ================================================================ 15 TARGETS
-  s = content("Targets vs achieved: three of five met", "Results");
+  s = content("Targets vs achieved: three of five met", "Result");
   const met = (ok) => ({ text: ok ? "Met" : "Not met", options: { bold: true, color: ok ? HEX.teal : HEX.coral } });
   const tgt = [
     [hdr("Metric"), hdr("Rule-based baseline"), hdr("Target"), hdr("Achieved"), hdr("Status")],
