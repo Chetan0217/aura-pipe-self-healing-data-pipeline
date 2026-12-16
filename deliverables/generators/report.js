@@ -85,32 +85,31 @@ const add = (...xs) => xs.flat().forEach((x) => body.push(x));
 const LOGO = ROOT + "/deliverables/assets/";
 const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
 const noBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
-const tp = (text, size, o = {}, before = 0) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before, after: 0 },
-  children: [new TextRun({ text, size, bold: true, font: "Calibri", color: "000000", ...o })] });
+const tp = (text, size, o = {}, before = 0) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before, after: 0, line: 240, lineRule: "auto" },
+  children: [new TextRun({ text, size, bold: true, font: "Times New Roman", color: "000000", ...o })] });
+// Title page in the department's format: DoT logo left, SPPU emblem right, bold Times New Roman, page border
 const titlePage = [
-  // DoT logo top-left, SPPU logo top-right, as in the department's template
   new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: [CONTENT_W / 2, CONTENT_W / 2],
     borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
     rows: [new TableRow({ children: [
-      new TableCell({ borders: noBorders, width: { size: CONTENT_W / 2, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [
-        new ImageRun({ type: "jpg", data: fs.readFileSync(LOGO + "dot_logo.jpg"), transformation: { width: 109, height: 160 }, altText: { title: "DoT logo", description: "Department of Technology logo", name: "dot_logo" } })] })] }),
-      new TableCell({ borders: noBorders, width: { size: CONTENT_W / 2, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [
-        new ImageRun({ type: "png", data: fs.readFileSync(LOGO + "sppu_logo.png"), transformation: { width: 283, height: 150 }, altText: { title: "SPPU logo", description: "Savitribai Phule Pune University logo", name: "sppu_logo" } })] })] }),
+      new TableCell({ borders: noBorders, width: { size: CONTENT_W / 2, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.LEFT, indent: { left: 200 }, children: [
+        new ImageRun({ type: "jpg", data: fs.readFileSync(LOGO + "dot_logo.jpg"), transformation: { width: 122, height: 180 }, altText: { title: "DoT logo", description: "Department of Technology logo", name: "dot_logo" } })] })] }),
+      new TableCell({ borders: noBorders, width: { size: CONTENT_W / 2, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.RIGHT, indent: { right: 100 }, children: [
+        new ImageRun({ type: "png", data: fs.readFileSync(LOGO + "sppu_emblem.png"), transformation: { width: 239, height: 180 }, altText: { title: "SPPU logo", description: "Savitribai Phule Pune University emblem", name: "sppu_emblem" } })] })] }),
     ] })] }),
-  tp("SAVITRIBAI PHULE PUNE UNIVERSITY", 40, {}, 300),
-  tp("DEPARTMENT OF TECHNOLOGY", 36, {}, 120),
-  tp("RESEARCH PROJECT REPORT", 52, {}, 500),
-  tp("For", 40, {}, 120),
-  tp("MSc Data Science Research Work", 46, {}, 120),
-  tp("On", 40, {}, 120),
-  tp("Self-Healing Data Pipeline Using Agentic AI", 44, { italics: true }, 160),
-  tp("(AURA-Pipe)", 28, { italics: true, bold: false }, 40),
-  tp("Submitted By", 40, {}, 500),
-  tp("Chetan Mehta", 40, { italics: true }, 80),
-  tp("Roll No.: DS25MS10", 28, { bold: false }, 40),
-  tp("Under the Guidance of", 40, {}, 400),
-  tp("Dr Nilesh Joshi", 52, {}, 80),
-  tp("Academic Year 2026-27", 40, {}, 500),
+  tp("SAVITRIBAI PHULE PUNE UNIVERSITY", 32, {}, 500),
+  tp("DEPARTMENT OF TECHNOLOGY", 28, {}, 40),
+  tp("RESEARCH PROJECT REPORT", 40, {}, 360),
+  tp("For", 26, {}, 240),
+  tp("MSc Data Science Research Work", 30, {}, 160),
+  tp("On", 28, {}, 240),
+  tp("Self-Healing Data Pipeline Using Agentic AI", 30, { italics: true }, 160),
+  tp("Submitted By", 28, {}, 400),
+  tp("Chetan Mehta", 30, { italics: true }, 160),
+  tp("Roll No.: DS25MS10", 24, { bold: false }, 60),
+  tp("Under the Guidance of", 28, {}, 400),
+  tp("Dr Nilesh Joshi", 32, {}, 160),
+  tp("Academic Year 2026-27", 28, {}, 400),
 ];
 
 // ---------- Abstract + TOC
@@ -486,7 +485,7 @@ const doc = new Document({
     { reference: "num", levels: [{ level: 0, format: LevelFormat.DECIMAL, text: "%1.", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 720, hanging: 360 } } } }] },
   ] },
   sections: [
-    { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } }, children: titlePage },
+    { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1300, bottom: 1080, left: 1260, right: 1260 }, borders: { pageBorders: { display: "allPages", offsetFrom: "page" }, pageBorderTop: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 }, pageBorderBottom: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 }, pageBorderLeft: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 }, pageBorderRight: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 } } } }, children: titlePage },
     { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 }, pageNumbers: { start: 1 } } },
       headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: "Self-Healing Data Pipeline Using Agentic AI", size: 18, color: "8A94A3", italics: true })] })] }) },
       footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], size: 20 })] })] }) },
