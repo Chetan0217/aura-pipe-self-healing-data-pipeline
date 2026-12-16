@@ -83,23 +83,34 @@ const add = (...xs) => xs.flat().forEach((x) => body.push(x));
 
 // ---------- Title page
 const LOGO = ROOT + "/deliverables/assets/";
+const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+const noBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
+const tp = (text, size, o = {}, before = 0) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before, after: 0 },
+  children: [new TextRun({ text, size, bold: true, font: "Calibri", color: "000000", ...o })] });
 const titlePage = [
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [
-    new ImageRun({ type: "png", data: fs.readFileSync(LOGO + "sppu_logo.png"), transformation: { width: 189, height: 100 }, altText: { title: "SPPU logo", description: "Savitribai Phule Pune University logo", name: "sppu_logo" } }),
-    new TextRun("                    "),
-    new ImageRun({ type: "jpg", data: fs.readFileSync(LOGO + "dot_logo.jpg"), transformation: { width: 68, height: 100 }, altText: { title: "DoT logo", description: "Department of Technology logo", name: "dot_logo" } }),
-  ] }),
-  new Paragraph({ spacing: { before: 700 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: "A RESEARCH PROJECT REPORT ON", size: 24, color: "3A4A5E", font: HFONT })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 300 }, children: [new TextRun({ text: "Self-Healing Data Pipeline Using Agentic AI", bold: true, size: 44, color: INK, font: HFONT })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: "AURA-Pipe: Autonomic Unified Remediation Agent for Self-Healing Data Pipelines Using Multi-Agent Agentic AI with Predictive, Causal, and Trust-Scored Autonomy", italics: true, size: 24, color: TEAL })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1500 }, children: [new TextRun({ text: "Submitted by", size: 22, color: "3A4A5E" })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Chetan Mehta", bold: true, size: 28 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Roll No.: DS25MS10", size: 22 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 500 }, children: [new TextRun({ text: "Under the guidance of", size: 22, color: "3A4A5E" })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Prof. Nilesh Joshi", bold: true, size: 24 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1300 }, children: [new TextRun({ text: "Department of Technology", size: 24 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Savitribai Phule Pune University", size: 24 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 300 }, children: [new TextRun({ text: "December 2026", size: 24 })] }),
+  // DoT logo top-left, SPPU logo top-right, as in the department's template
+  new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: [CONTENT_W / 2, CONTENT_W / 2],
+    borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
+    rows: [new TableRow({ children: [
+      new TableCell({ borders: noBorders, width: { size: CONTENT_W / 2, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [
+        new ImageRun({ type: "jpg", data: fs.readFileSync(LOGO + "dot_logo.jpg"), transformation: { width: 109, height: 160 }, altText: { title: "DoT logo", description: "Department of Technology logo", name: "dot_logo" } })] })] }),
+      new TableCell({ borders: noBorders, width: { size: CONTENT_W / 2, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [
+        new ImageRun({ type: "png", data: fs.readFileSync(LOGO + "sppu_logo.png"), transformation: { width: 283, height: 150 }, altText: { title: "SPPU logo", description: "Savitribai Phule Pune University logo", name: "sppu_logo" } })] })] }),
+    ] })] }),
+  tp("SAVITRIBAI PHULE PUNE UNIVERSITY", 40, {}, 300),
+  tp("DEPARTMENT OF TECHNOLOGY", 36, {}, 120),
+  tp("RESEARCH PROJECT REPORT", 52, {}, 500),
+  tp("For", 40, {}, 120),
+  tp("MSc Data Science Research Work", 46, {}, 120),
+  tp("On", 40, {}, 120),
+  tp("Self-Healing Data Pipeline Using Agentic AI", 44, { italics: true }, 160),
+  tp("(AURA-Pipe)", 28, { italics: true, bold: false }, 40),
+  tp("Submitted By", 40, {}, 500),
+  tp("Chetan Mehta", 40, { italics: true }, 80),
+  tp("Roll No.: DS25MS10", 28, { bold: false }, 40),
+  tp("Under the Guidance of", 40, {}, 400),
+  tp("Dr Nilesh Joshi", 52, {}, 80),
+  tp("Academic Year 2026-27", 40, {}, 500),
 ];
 
 // ---------- Abstract + TOC

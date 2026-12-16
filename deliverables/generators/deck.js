@@ -95,7 +95,7 @@ const axisOpts = () => ({
   s.addText([
     { text: "Chetan Mehta", options: { bold: true, color: "FFFFFF" } },
     { text: "    |    Roll No.: DS25MS10", options: { color: "FFFFFF", breakLine: true } },
-    { text: "Guide: Prof. Nilesh Joshi    |    Department of Technology    |    Savitribai Phule Pune University", options: { color: "BFD8D5", breakLine: true } },
+    { text: "Guide: Dr Nilesh Joshi    |    Department of Technology    |    Savitribai Phule Pune University", options: { color: "BFD8D5", breakLine: true } },
     { text: "Research project presentation  |  December 2026", options: { color: "BFD8D5" } },
   ], { x: 0.8, y: 5.3, w: 11.5, h: 1.2, fontSize: 15, margin: 0, paraSpaceAfter: 4, isTextBox: true });
   s.addNotes("Introduce the project: AURA-Pipe, a multi-agent system that detects, diagnoses and repairs data pipeline failures on its own, and escalates to a human only when it is not confident.");
