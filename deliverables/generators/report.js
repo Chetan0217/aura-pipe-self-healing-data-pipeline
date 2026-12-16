@@ -4,7 +4,7 @@ const {
   ImageRun, PageBreak, TableOfContents, Footer, PageNumber, LevelFormat, BorderStyle, Header,
 } = require("docx");
 
-const ROOT = "D:/Resherch Project";
+const ROOT = process.env.AURA_ROOT || "D:/Resherch Project";
 const R = JSON.parse(fs.readFileSync(ROOT + "/results/results.json", "utf8"));
 const FIG = ROOT + "/results/figs/";
 const P = R.systems["AURA-Pipe (proposed)"], F = R.systems["Fixed repairer"], RT = R.systems["Rule-based retry"], OB = R.systems["Observe-only"];
@@ -60,7 +60,7 @@ function table(head, rows, widths, title) {
     borders, width: { size: widths[i], type: WidthType.DXA },
     shading: isHead ? { fill: INK, type: ShadingType.CLEAR, color: "auto" } : undefined,
     margins: { top: 60, bottom: 60, left: 100, right: 100 },
-    children: [new Paragraph({ spacing: { line: 240, before: 0, after: 0 },
+    children: [new Paragraph({ spacing: { line: 240, lineRule: "auto", before: 0, after: 0 },
       children: isHead ? [new TextRun({ text: String(t), bold: true, color: "FFFFFF", size: 20 })] : runs(String(t)).map((r) => { r.root?.forEach?.(() => {}); return r; }) })],
   });
   return [
@@ -70,10 +70,10 @@ function table(head, rows, widths, title) {
       rows: [new TableRow({ tableHeader: true, children: head.map((t, i) => cell(t, i, true)) }),
         ...rows.map((r) => new TableRow({ children: r.map((t, i) => cell(t, i, false)) }))],
     }),
-    new Paragraph({ children: [], spacing: { before: 0, after: 0, line: 200 } }),
+    new Paragraph({ children: [], spacing: { before: 0, after: 0, line: 200, lineRule: "auto" } }),
   ];
 }
-const code = (lines) => lines.map((l) => new Paragraph({ spacing: { line: 240, before: 0, after: 0 }, shading: { fill: "F1F4F6", type: ShadingType.CLEAR, color: "auto" },
+const code = (lines) => lines.map((l) => new Paragraph({ spacing: { line: 240, lineRule: "auto", before: 0, after: 0 }, shading: { fill: "F1F4F6", type: ShadingType.CLEAR, color: "auto" },
   children: [new TextRun({ text: l || " ", font: "Consolas", size: 18 })] }));
 
 // ------------------------------------------------------------ content
@@ -83,23 +83,74 @@ const add = (...xs) => xs.flat().forEach((x) => body.push(x));
 
 // ---------- Title page
 const LOGO = ROOT + "/deliverables/assets/";
+const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+const noBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
+const tp = (text, size, o = {}, before = 0) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before, after: 0, line: 240, lineRule: "auto" },
+  children: [new TextRun({ text, size, bold: true, font: "Times New Roman", color: "000000", ...o })] });
+// Title page in the department's format: DoT logo left, SPPU emblem right, bold Times New Roman, page border
 const titlePage = [
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [
-    new ImageRun({ type: "png", data: fs.readFileSync(LOGO + "sppu_logo.png"), transformation: { width: 189, height: 100 }, altText: { title: "SPPU logo", description: "Savitribai Phule Pune University logo", name: "sppu_logo" } }),
-    new TextRun("                    "),
-    new ImageRun({ type: "jpg", data: fs.readFileSync(LOGO + "dot_logo.jpg"), transformation: { width: 68, height: 100 }, altText: { title: "DoT logo", description: "Department of Technology logo", name: "dot_logo" } }),
+  new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: [CONTENT_W / 2, CONTENT_W / 2],
+    borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
+    rows: [new TableRow({ children: [
+      new TableCell({ borders: noBorders, width: { size: CONTENT_W / 2, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.LEFT, indent: { left: 200 }, children: [
+        new ImageRun({ type: "jpg", data: fs.readFileSync(LOGO + "dot_logo.jpg"), transformation: { width: 122, height: 180 }, altText: { title: "DoT logo", description: "Department of Technology logo", name: "dot_logo" } })] })] }),
+      new TableCell({ borders: noBorders, width: { size: CONTENT_W / 2, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.RIGHT, indent: { right: 100 }, children: [
+        new ImageRun({ type: "png", data: fs.readFileSync(LOGO + "sppu_emblem.png"), transformation: { width: 239, height: 180 }, altText: { title: "SPPU logo", description: "Savitribai Phule Pune University emblem", name: "sppu_emblem" } })] })] }),
+    ] })] }),
+  tp("SAVITRIBAI PHULE PUNE UNIVERSITY", 32, {}, 500),
+  tp("DEPARTMENT OF TECHNOLOGY", 28, {}, 40),
+  tp("RESEARCH PROJECT REPORT", 40, {}, 360),
+  tp("For", 26, {}, 240),
+  tp("MSc Data Science Research Work", 30, {}, 160),
+  tp("On", 28, {}, 240),
+  tp("Self-Healing Data Pipeline Using Agentic AI", 30, { italics: true }, 160),
+  tp("Submitted By", 28, {}, 400),
+  tp("Chetan Mehta", 30, { italics: true }, 160),
+  tp("Roll No.: DS25MS10", 24, { bold: false }, 60),
+  tp("Under the Guidance of", 28, {}, 400),
+  tp("Dr Nilesh Joshi", 32, {}, 160),
+  tp("Academic Year 2026-27", 28, {}, 400),
+];
+
+// ---------- Certificate (department format); fill CERT once confirmed, blanks print as lines
+const CERT = { semester: "III", semesterWord: "third", coordinator: "Dr. Omkar Barve", hod: "Dr. Somnath Nandi" };
+const blank = (v, n = 18) => v || "_".repeat(n);
+const ct = (text, size, o = {}, before = 0, align = AlignmentType.CENTER) => new Paragraph({ alignment: align, spacing: { before, after: 0, line: 240, lineRule: "auto" },
+  children: [new TextRun({ text, size, font: "Times New Roman", color: "000000", ...o })] });
+const sig = (name, role, align) => [ct(name, 24, { bold: true }, 0, align), ct(role, 24, { bold: true }, 40, align)];
+const half = CONTENT_W / 2;
+const certPage = [
+  new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: [half, half],
+    borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
+    rows: [new TableRow({ children: [
+      new TableCell({ borders: noBorders, width: { size: half, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [
+        new ImageRun({ type: "png", data: fs.readFileSync(LOGO + "sppu_emblem.png"), transformation: { width: 199, height: 150 }, altText: { title: "SPPU logo", description: "Savitribai Phule Pune University emblem", name: "sppu_emblem_cert" } })] })] }),
+      new TableCell({ borders: noBorders, width: { size: half, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [
+        new ImageRun({ type: "jpg", data: fs.readFileSync(LOGO + "dot_logo.jpg"), transformation: { width: 82, height: 120 }, altText: { title: "DoT logo", description: "Department of Technology logo", name: "dot_logo_cert" } })] })] }),
+    ] })] }),
+  ct("Savitribai Phule Pune University", 36, { bold: true }, 400),
+  ct("Department of Technology", 36, {}, 80),
+  ct("M.Sc. Data Science", 28, {}, 80),
+  ct(`Semester – ${blank(CERT.semester, 6)}`, 26, { bold: true }, 80),
+  ct("CERTIFICATE", 30, { bold: true }, 400),
+  ct("Date: ______________________", 24, { bold: true }, 240, AlignmentType.RIGHT),
+  new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { before: 480, after: 0, line: 360, lineRule: "auto" }, children: [
+    new TextRun({ text: "This is to certify that the project work entitled ", size: 24 }),
+    new TextRun({ text: "“Self-Healing Data Pipeline Using Agentic AI”", size: 24, bold: true }),
+    new TextRun({ text: ` is a bonafide work carried out in the ${blank(CERT.semesterWord, 12)} semester by `, size: 24 }),
+    new TextRun({ text: "“Chetan Mehta (Roll No.: DS25MS10)”", size: 24, bold: true }),
+    new TextRun({ text: " in partial fulfillment for the award of ", size: 24 }),
+    new TextRun({ text: "“M.Sc. Data Science”", size: 24, bold: true }),
+    new TextRun({ text: " from Savitribai Phule Pune University, Department of Technology, in the academic year 2026 – 2027.", size: 24 }),
   ] }),
-  new Paragraph({ spacing: { before: 700 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: "A RESEARCH PROJECT REPORT ON", size: 24, color: "3A4A5E", font: HFONT })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 300 }, children: [new TextRun({ text: "Self-Healing Data Pipeline Using Agentic AI", bold: true, size: 44, color: INK, font: HFONT })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: "AURA-Pipe: Autonomic Unified Remediation Agent for Self-Healing Data Pipelines Using Multi-Agent Agentic AI with Predictive, Causal, and Trust-Scored Autonomy", italics: true, size: 24, color: TEAL })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1500 }, children: [new TextRun({ text: "Submitted by", size: 22, color: "3A4A5E" })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Chetan Mehta", bold: true, size: 28 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Roll No.: DS25MS10", size: 22 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 500 }, children: [new TextRun({ text: "Under the guidance of", size: 22, color: "3A4A5E" })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Prof. Nilesh Joshi", bold: true, size: 24 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1300 }, children: [new TextRun({ text: "Department of Technology", size: 24 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Savitribai Phule Pune University", size: 24 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 300 }, children: [new TextRun({ text: "December 2026", size: 24 })] }),
+  new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: [half, half],
+    borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
+    rows: [new TableRow({ children: [
+      new TableCell({ borders: noBorders, width: { size: half, type: WidthType.DXA }, margins: { top: 1400 }, children: sig("Dr. Nilesh Joshi", "Project Guide", AlignmentType.LEFT) }),
+      new TableCell({ borders: noBorders, width: { size: half, type: WidthType.DXA }, margins: { top: 1400 }, children: sig(blank(CERT.coordinator, 22), "Course Co-Ordinator", AlignmentType.RIGHT) }),
+    ] })] }),
+  new Paragraph({ spacing: { before: 1200, after: 0 }, children: [] }),
+  ...sig(blank(CERT.hod, 22), "Head of the Department", AlignmentType.CENTER),
 ];
 
 // ---------- Abstract + TOC
@@ -149,7 +200,7 @@ add(
   h2("2.4 Scope"),
   p("The system was built and evaluated on synthetically generated e-commerce order batches, as the project guidelines require when real customer data is not available. Fault injection is confined to the simulation layer. Costs are notional figures per agent action, standing in for compute and LLM-call costs. MTTR is the wall-clock time of the automated loop; the human response time that the baselines would need is not simulated."),
   h2("2.5 Organisation of the report"),
-  p("Section 3 reviews the literature. Section 4 sets out the methodology and Section 5 the technology. Section 6 states the research gaps and Section 7 the ten innovations. Section 8 reports the results, Section 9 the applications, Section 10 the conclusions and Section 11 the future scope."),
+  p("Section 3 reviews the literature. Section 4 sets out the methodology and Section 5 the technology. Section 6 states the research gaps and Section 7 the ten innovations. Section 8 reports the results and Section 9 discusses what they mean. Section 10 covers the applications, Section 11 the conclusions and Section 12 the future scope."),
 );
 
 // ---------- 3 SLR
@@ -250,9 +301,9 @@ add(
     ["Testing", "pytest, pytest-cov", "13 unit tests; 77% line coverage of agents.py, 91% of pipeline.py"],
     ["Runtime", "Local Python, Jupyter / Colab / Docker compatible", "Reproducible execution; full evaluation in about 3 minutes"],
     ["Version control", "Git + GitHub", "Source and collaboration"],
-    ["Production extensions", "Apache Airflow, Dagster, Great Expectations, PostgreSQL, FastAPI, Slack webhooks", "Planned deployment path (Section 11)"],
+    ["Production extensions", "Apache Airflow, Dagster, Great Expectations, PostgreSQL, FastAPI, Slack webhooks", "Planned deployment path (Section 12)"],
   ], [1900, 3000, 4126], "Technology stack"),
-  p("Custom agent classes were chosen over an LLM framework for the core so that results are deterministic and every decision can be traced and tested. Each agent's single primary method is the seam at which an LLM-backed implementation could be swapped in later, most usefully for semantic schema mapping (Section 11)."),
+  p("Custom agent classes were chosen over an LLM framework for the core so that results are deterministic and every decision can be traced and tested. Each agent's single primary method is the seam at which an LLM-backed implementation could be swapped in later, most usefully for semantic schema mapping (Section 12)."),
   p("The unit tests cover: no false alarms on 100 clean batches; detection of every scenario; deterministic generation; idempotent repairs; lineage repair matching ground truth; escalation below the trust threshold; fail-safe handling of exceptions; budget blocking; causal ordering; memory replay after two successes; sentinel warnings on a rising trend; null derivation; and incident report emission. All 13 pass."),
 );
 
@@ -301,12 +352,13 @@ add(h1("7. Innovation"),
 inv.forEach(([t, m, d]) => add(h2("7." + t.slice(1).replace(/^(\d+) /, "$1 ")), p(`*Module: ${m}.* ${d}`)));
 add(...fig("fig_causal_dag.png", 4.2, "Causal DAG used by the CausalDiagnoser; the schema node is the most common root cause"));
 
-// ---------- 8 Results
+// ---------- 8 Result
 const SCN = ["nulls", "schema_drift", "volume_anomaly", "outliers", "empty_batch", "compound"];
 const SCL = { nulls: "Nulls", schema_drift: "Schema drift", volume_anomaly: "Volume anomaly", outliers: "Outliers", empty_batch: "Empty batch", compound: "Compound" };
 const tt = R.ttests;
 add(
-  h1("8. Results and Discussion"),
+  h1("8. Result"),
+  p("This chapter reports the measured outcomes only: every number comes from results/results.json, produced by the seeded evaluation harness (600 faulty runs per system, six fault scenarios of 100 runs each, three baselines and an ablation of each innovation). Chapter 9 interprets them."),
   h2("8.1 Overall comparison"),
   ...table(["Metric", "AURA-Pipe", "Fixed repairer", "Rule-based retry", "Observe-only"], [
     ["Auto-heal rate (AHR)", pct(P.overall.AHR), pct(F.overall.AHR), pct(RT.overall.AHR), pct(OB.overall.AHR)],
@@ -343,7 +395,7 @@ add(
     Object.entries(AB).map(([k, o]) => [k, pct(o.correct_heal_rate), pp(k, "correct_heal_rate"), pct(o.FRR), pct(o.escalation_rate), "$" + o.cost_per_100.toFixed(2), o.p_correct >= 0.999 ? "1.00" : sci(o.p_correct)]),
     [2826, 1150, 950, 950, 1100, 950, 1100], "Ablation over 600 runs per configuration"),
   ...fig("fig_ablation.png", 5.9, "Change in correct heals and false repairs when each innovation is removed"),
-  p(`The ablation separates innovations that change outcomes from those that change how outcomes are reached. **Causal diagnosis** (${pp("I7 Causal DAG", "correct_heal_rate")}) and **SLA prioritisation** (${pp("I6 SLA", "correct_heal_rate")}) each contribute significantly to correct heals. **Trust scoring** trades ${pp("I4 Trust", "correct_heal_rate").replace("+", "")} of heals for ${pp("I4 Trust", "FRR").replace("+", "")} fewer false repairs. **Debate** makes no difference while the default strategy is good, and prevents a ${pp("I5 Debate (conservative only)", "correct_heal_rate").replace("-", "")} loss when it is not. **Memory** leaves outcomes unchanged but reduces cost and recovery time. The **Sentinel, Ledger, Narrator** and **cost gate** do not change outcomes in this benchmark; they provide foresight, auditability and a spending ceiling, measured in Sections 7 and 8.6 to 8.7. Wall-clock MTTR varied by a few milliseconds between configurations for reasons unrelated to the feature removed, so it is not used to compare ablations.`),
+  p(`Removing causal diagnosis changed correct heals by ${pp("I7 Causal DAG", "correct_heal_rate")} and removing SLA prioritisation by ${pp("I6 SLA", "correct_heal_rate")}. Removing the trust gate changed correct heals by ${pp("I4 Trust", "correct_heal_rate")} and the false-repair rate by ${pp("I4 Trust", "FRR")}. The remaining configurations are listed in Table ${tabN} and discussed in Section 9.2.`),
   h2("8.6 Memory on recurring incidents"),
   ...fig("fig_memory_mttr.png", 4.6, "MTTR for first-seen and memory-recalled incidents on the chaos stream"),
   p(`On a 400-batch stream with Chaos Monkey injection at 40% (${MS.injected} faults), ${pct(MS.memory_hit_rate, 0)} of faults matched a proven signature. Recalled incidents recovered in ${MS.mttr_memory_ms.toFixed(1)} ms against ${MS.mttr_full_ms.toFixed(1)} ms for first-seen ones, a ${pct(MS.mttr_reduction, 0)} reduction (Welch p = ${sci(MS.welch_p)}). The proposal's contribution C2 anticipated more than 50%; the measured gain is ${pct(MS.mttr_reduction, 0)} overall and close to 50% for outliers and nulls, where the skipped debate is most expensive. Heal rate on this mixed stream was ${pct(MS.AHR)}, higher than in the main benchmark because the chaos monkey does not inject compound faults.`),
@@ -357,17 +409,29 @@ add(
     ["False repair rate", "Unknown", "< 5%", pct(P.overall.FRR), "Met"],
     ["Human escalation rate", "100% (observe-only)", "< 15%", pct(P.overall.escalation_rate), "Not met"],
   ], [2200, 1800, 1200, 2526, 1300], "Proposal targets against measured results"),
-  p("Both misses have one cause. The trust gate escalates schema renames it cannot map with confidence and null patterns it cannot recover from lineage. Section 8.4 shows that removing the gate would lift the heal rate to 89.5%, close to the target, but at 7.1% false repairs, above the 5% limit. The targets therefore conflict at the current level of capability; meeting both needs better semantic schema mapping rather than a looser gate (Section 11)."),
-  h2("8.9 Threats to validity"),
+);
+
+// ---------- 9 Discussion
+add(
+  h1("9. Discussion"),
+  h2("9.1 Correct heals, not heal count"),
+  p(`The central finding is that how often a system heals says little on its own. The fixed repairer heals ${pct(F.overall.AHR)} of runs and AURA-Pipe ${pct(P.overall.AHR)}, a difference that is not statistically significant (p = ${tt["Fixed repairer"].healed.p.toFixed(2)}). But ${pct(F.overall.FRR)} of the fixed repairer's heals are wrong, and those wrong heals pass every downstream check, which is exactly the silent corruption described in Chapter 1. AURA-Pipe keeps false repairs to ${pct(P.overall.FRR)} by escalating ${pct(P.overall.escalation_rate)} of runs to a person instead of guessing. For data that feeds finance, healthcare or model training, an escalation is a delay, while a wrong silent repair is a defect that can go unnoticed for weeks.`),
+  p(`Retry-only baselines show the other limit: re-pulling a batch fixes transient faults (volume and empty batches) and nothing else, which caps them at ${pct(RT.overall.correct_heal_rate, 0)}. Repair of data that is wrong at the source needs an understanding of the data itself, which is what the detector, causal diagnoser and lineage-based repairs provide.`),
+  h2("9.2 What the ablation shows"),
+  p(`The ablation separates innovations that change outcomes from those that change how outcomes are reached. **Causal diagnosis** (${pp("I7 Causal DAG", "correct_heal_rate")}) and **SLA prioritisation** (${pp("I6 SLA", "correct_heal_rate")}) each contribute significantly to correct heals. **Trust scoring** trades ${pp("I4 Trust", "correct_heal_rate").replace("+", "")} of heals for ${pp("I4 Trust", "FRR").replace("+", "")} fewer false repairs. **Debate** makes no difference while the default strategy is good, and prevents a ${pp("I5 Debate (conservative only)", "correct_heal_rate").replace("-", "")} loss when it is not. **Memory** leaves outcomes unchanged but reduces cost and recovery time. The **Sentinel, Ledger, Narrator** and **cost gate** do not change outcomes in this benchmark; they provide foresight, auditability and a spending ceiling, measured in Chapter 7 and Sections 8.6 to 8.7. Wall-clock MTTR varied by a few milliseconds between configurations for reasons unrelated to the feature removed, so it is not used to compare ablations.`),
+  h2("9.3 Why two targets were missed"),
+  p("Both misses have one cause. The trust gate escalates schema renames it cannot map with confidence and null patterns it cannot recover from lineage. Section 8.4 shows that removing the gate would lift the heal rate to 89.5%, close to the target, but at 7.1% false repairs, above the 5% limit. The targets therefore conflict at the current level of capability; meeting both needs better semantic schema mapping rather than a looser gate (Section 12)."),
+  h2("9.4 Threats to validity"),
   bl("**Synthetic data.** Fault types, rates and the single order schema were designed for this study. Real pipelines have wider schemas, richer lineage and faults not modelled here."),
   bl("**Lineage advantage.** The amount = quantity × unit_price relationship makes many faults exactly recoverable. Tables without such redundancy would see lower heal rates and more escalations."),
   bl("**Notional cost and local timing.** Costs are a model, not billed figures; MTTR is measured on one machine and excludes human time."),
   bl("**Rule-based agents.** Agents are deterministic Python rather than LLM-driven. This makes results reproducible but does not test how an LLM agent would behave."),
+
 );
 
-// ---------- 9 Application
+// ---------- 10 Application
 add(
-  h1("9. Application"),
+  h1("10. Application"),
   p("The architecture applies wherever batch or micro-batch data feeds decisions and a wrong silent value costs more than a delay."),
   bl("**E-commerce and retail:** order, inventory and pricing feeds healed before dashboards refresh; lineage relations such as price × quantity = amount are common."),
   bl("**Banking and fintech:** the trust gate prevents unverified fixes to monetary values, and the replay ledger and incident reports give auditors a full record of every change."),
@@ -379,17 +443,17 @@ add(
   p("In deployment, the orchestrator would run as a task or sensor in Airflow or Dagster after each load, read production sources read-only, write repaired batches to a staging area, and send escalations with the incident report to a Slack channel or ticket queue."),
 );
 
-// ---------- 10 Conclusion
+// ---------- 11 Conclusion
 add(
-  h1("10. Conclusion"),
+  h1("11. Conclusion"),
   p(`This project designed, built and evaluated AURA-Pipe, a multi-agent self-healing data pipeline. On 600 seeded faulty runs it healed ${pct(P.overall.correct_heal_rate)} correctly, ${((tt["Rule-based retry"].correct.mean_diff) * 100).toFixed(1)} percentage points more than rule-based retry and ${(tt["Fixed repairer"].correct.mean_diff * 100).toFixed(1)} more than a fixed repairer, both significant. It kept false repairs to ${pct(P.overall.FRR)}, recovered in ${P.overall.MTTR_mean_ms.toFixed(1)} ms on average at $${P.overall.cost_per_100.toFixed(2)} per 100 runs, recovered ${pct(MS.mttr_reduction, 0)} faster on recurring incidents, and gave a mean ${SN.lead_mean.toFixed(1)}-batch warning of drifting quality.`),
   p("The answer to the research question is therefore yes, with a qualification. Cooperating specialised agents heal more failures, more cheaply, and with a complete audit trail, than retry or observe-only approaches. But the clearest lesson of the ablation is that the gain comes less from more repair power than from knowing when not to repair. A system that repairs everything heals as often as AURA-Pipe yet corrupts one in twenty of its heals. Trust-scored, causally ordered, cost-bounded action is what makes autonomous repair safe to deploy."),
   p("Three of the five targets were met. The heal-rate and escalation targets were not, because ambiguous schema changes are escalated rather than guessed; closing that gap is the main item of future work."),
 );
 
-// ---------- 11 Future scope
+// ---------- 12 Future scope
 add(
-  h1("11. Future Scope"),
+  h1("12. Future Scope"),
   bl("**LLM-based semantic schema mapping.** Resolving renames such as 'px' or 'order_value_usd' from column meaning, sample values and documentation would address the largest source of escalations, and is the natural place to introduce an LLM agent behind the existing contract."),
   bl("**Human feedback into memory.** When a person resolves an escalation, store the approved fix under the incident signature so the same incident heals automatically next time."),
   bl("**Production connectors.** Airflow and Dagster operators, Great Expectations suites as an additional detector, PostgreSQL storage for memory and ledger, a FastAPI service and Slack approval flows."),
@@ -450,22 +514,20 @@ const doc = new Document({
   creator: "Chetan Mehta", title: "Self-Healing Data Pipeline Using Agentic AI", description: "Research project report",
   features: { updateFields: true },
   styles: {
-    default: { document: { run: { font: FONT, size: 24 }, paragraph: { spacing: { line: 276, after: 100 } } } },
-    paragraphStyles: [
-      { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
-        run: { font: HFONT, size: 32, bold: true, color: INK }, paragraph: { spacing: { before: 360, after: 160 }, keepNext: true, outlineLevel: 0 } },
-      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
-        run: { font: HFONT, size: 26, bold: true, color: TEAL }, paragraph: { spacing: { before: 200, after: 80 }, keepNext: true, outlineLevel: 1 } },
-      { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true,
-        run: { font: HFONT, size: 24, bold: true, color: INK }, paragraph: { spacing: { before: 200, after: 80 }, keepNext: true, outlineLevel: 2 } },
-    ],
+    default: {
+      document: { run: { font: FONT, size: 24 }, paragraph: { spacing: { line: 276, lineRule: "auto", after: 100 } } },
+      heading1: { run: { font: HFONT, size: 32, bold: true, color: INK }, paragraph: { spacing: { before: 360, after: 160 }, keepNext: true, outlineLevel: 0 } },
+      heading2: { run: { font: HFONT, size: 26, bold: true, color: TEAL }, paragraph: { spacing: { before: 200, after: 80 }, keepNext: true, outlineLevel: 1 } },
+      heading3: { run: { font: HFONT, size: 24, bold: true, color: INK }, paragraph: { spacing: { before: 200, after: 80 }, keepNext: true, outlineLevel: 2 } },
+    },
   },
   numbering: { config: [
     { reference: "bul", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 720, hanging: 360 } } } }] },
     { reference: "num", levels: [{ level: 0, format: LevelFormat.DECIMAL, text: "%1.", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 720, hanging: 360 } } } }] },
   ] },
   sections: [
-    { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } }, children: titlePage },
+    { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1300, bottom: 1080, left: 1260, right: 1260 }, borders: { pageBorders: { display: "allPages", offsetFrom: "page" }, pageBorderTop: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 }, pageBorderBottom: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 }, pageBorderLeft: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 }, pageBorderRight: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 } } } }, children: titlePage },
+    { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1300, bottom: 1080, left: 1440, right: 1440 } } }, children: certPage },
     { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 }, pageNumbers: { start: 1 } } },
       headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: "Self-Healing Data Pipeline Using Agentic AI", size: 18, color: "8A94A3", italics: true })] })] }) },
       footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], size: 20 })] })] }) },
