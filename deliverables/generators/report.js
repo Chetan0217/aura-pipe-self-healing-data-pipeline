@@ -112,6 +112,47 @@ const titlePage = [
   tp("Academic Year 2026-27", 28, {}, 400),
 ];
 
+// ---------- Certificate (department format); fill CERT once confirmed, blanks print as lines
+const CERT = { semester: "III", semesterWord: "third", coordinator: "Dr. Madhavi Chaudhary", hod: "Dr. Somnath Nandi" };
+const blank = (v, n = 18) => v || "_".repeat(n);
+const ct = (text, size, o = {}, before = 0, align = AlignmentType.CENTER) => new Paragraph({ alignment: align, spacing: { before, after: 0, line: 240, lineRule: "auto" },
+  children: [new TextRun({ text, size, font: "Times New Roman", color: "000000", ...o })] });
+const sig = (name, role, align) => [ct(name, 24, { bold: true }, 0, align), ct(role, 24, { bold: true }, 40, align)];
+const half = CONTENT_W / 2;
+const certPage = [
+  new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: [half, half],
+    borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
+    rows: [new TableRow({ children: [
+      new TableCell({ borders: noBorders, width: { size: half, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [
+        new ImageRun({ type: "png", data: fs.readFileSync(LOGO + "sppu_emblem.png"), transformation: { width: 199, height: 150 }, altText: { title: "SPPU logo", description: "Savitribai Phule Pune University emblem", name: "sppu_emblem_cert" } })] })] }),
+      new TableCell({ borders: noBorders, width: { size: half, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [
+        new ImageRun({ type: "jpg", data: fs.readFileSync(LOGO + "dot_logo.jpg"), transformation: { width: 82, height: 120 }, altText: { title: "DoT logo", description: "Department of Technology logo", name: "dot_logo_cert" } })] })] }),
+    ] })] }),
+  ct("Savitribai Phule Pune University", 36, { bold: true }, 400),
+  ct("Department of Technology", 36, {}, 80),
+  ct("M.Sc. Data Science", 28, {}, 80),
+  ct(`Semester – ${blank(CERT.semester, 6)}`, 26, { bold: true }, 80),
+  ct("CERTIFICATE", 30, { bold: true }, 400),
+  ct("Date: ______________________", 24, { bold: true }, 240, AlignmentType.RIGHT),
+  new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { before: 480, after: 0, line: 360, lineRule: "auto" }, children: [
+    new TextRun({ text: "This is to certify that the project work entitled ", size: 24 }),
+    new TextRun({ text: "“Self-Healing Data Pipeline Using Agentic AI”", size: 24, bold: true }),
+    new TextRun({ text: ` is a bonafide work carried out in the ${blank(CERT.semesterWord, 12)} semester by `, size: 24 }),
+    new TextRun({ text: "“Chetan Mehta (Roll No.: DS25MS10)”", size: 24, bold: true }),
+    new TextRun({ text: " in partial fulfillment for the award of ", size: 24 }),
+    new TextRun({ text: "“M.Sc. Data Science”", size: 24, bold: true }),
+    new TextRun({ text: " from Savitribai Phule Pune University, Department of Technology, in the academic year 2026 – 2027.", size: 24 }),
+  ] }),
+  new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: [half, half],
+    borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
+    rows: [new TableRow({ children: [
+      new TableCell({ borders: noBorders, width: { size: half, type: WidthType.DXA }, margins: { top: 1400 }, children: sig("Dr. Nilesh Joshi", "Project Guide", AlignmentType.LEFT) }),
+      new TableCell({ borders: noBorders, width: { size: half, type: WidthType.DXA }, margins: { top: 1400 }, children: sig(blank(CERT.coordinator, 22), "Course Co-Ordinator", AlignmentType.RIGHT) }),
+    ] })] }),
+  new Paragraph({ spacing: { before: 1200, after: 0 }, children: [] }),
+  ...sig(blank(CERT.hod, 22), "Head of the Department", AlignmentType.CENTER),
+];
+
 // ---------- Abstract + TOC
 add(
   new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Abstract")], pageBreakBefore: true }),
@@ -486,6 +527,7 @@ const doc = new Document({
   ] },
   sections: [
     { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1300, bottom: 1080, left: 1260, right: 1260 }, borders: { pageBorders: { display: "allPages", offsetFrom: "page" }, pageBorderTop: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 }, pageBorderBottom: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 }, pageBorderLeft: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 }, pageBorderRight: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 24 } } } }, children: titlePage },
+    { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1300, bottom: 1080, left: 1440, right: 1440 } } }, children: certPage },
     { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 }, pageNumbers: { start: 1 } } },
       headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: "Self-Healing Data Pipeline Using Agentic AI", size: 18, color: "8A94A3", italics: true })] })] }) },
       footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], size: 20 })] })] }) },
