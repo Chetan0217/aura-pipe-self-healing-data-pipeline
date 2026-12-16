@@ -113,7 +113,7 @@ const titlePage = [
 ];
 
 // ---------- Certificate (department format); fill CERT once confirmed, blanks print as lines
-const CERT = { semester: "III", semesterWord: "third", coordinator: "Dr. Madhavi Chaudhary", hod: "Dr. Somnath Nandi" };
+const CERT = { semester: "III", semesterWord: "third", coordinator: "Dr. Omkar Barve", hod: "Dr. Somnath Nandi" };
 const blank = (v, n = 18) => v || "_".repeat(n);
 const ct = (text, size, o = {}, before = 0, align = AlignmentType.CENTER) => new Paragraph({ alignment: align, spacing: { before, after: 0, line: 240, lineRule: "auto" },
   children: [new TextRun({ text, size, font: "Times New Roman", color: "000000", ...o })] });
